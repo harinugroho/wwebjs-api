@@ -118,6 +118,7 @@ clientRouter.post('/subscribeToChannel/:sessionId', [middleware.sessionNameValid
 clientRouter.post('/unsubscribeFromChannel/:sessionId', [middleware.sessionNameValidation, middleware.sessionValidation], clientController.unsubscribeFromChannel)
 clientRouter.post('/searchChannels/:sessionId', [middleware.sessionNameValidation, middleware.sessionValidation], clientController.searchChannels)
 clientRouter.post('/runMethod/:sessionId', [middleware.sessionNameValidation, middleware.sessionValidation], clientController.runMethod)
+clientRouter.post('/clickByText/:sessionId', [middleware.sessionNameValidation, middleware.sessionValidation], clientController.clickByText)
 
 /**
  * ================

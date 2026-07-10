@@ -1,6 +1,7 @@
 const { MessageMedia, Location, Poll } = require('whatsapp-web.js')
 const { sessions } = require('../sessions')
 const { sendErrorResponse } = require('../utils')
+const { logger } = require('../logger')
 
 /**
  * Send a message to a chat using the WhatsApp API
@@ -2228,6 +2229,116 @@ const runMethod = async (req, res) => {
   }
 }
 
+/**
+ * Clicks an element containing the specified text (case-insensitive) on the WhatsApp Web page.
+ * Matches text content, aria-label, title, or alt attributes.
+ *
+ * @async
+ * @function
+ * @param {Object} req - The HTTP request object containing the sessionId.
+ * @param {string} req.params.sessionId - The unique identifier of the session.
+ * @param {Object} res - The HTTP response object.
+ * @returns {Promise<Object>}
+ */
+const clickByText = async (req, res) => {
+  /*
+    #swagger.summary = 'Click element by text'
+    #swagger.description = 'Clicks a clickable element on the WhatsApp Web page that matches the provided text.'
+    #swagger.requestBody = {
+      required: true,
+      schema: {
+        type: 'object',
+        properties: {
+          text: {
+            type: 'string',
+            description: 'The text, aria-label, title, or alt of the element to click',
+            example: 'Continue'
+          },
+          timeout: {
+            type: 'number',
+            description: 'Timeout in milliseconds to wait for the element to appear',
+            example: 5000
+          }
+        }
+      },
+    }
+  */
+  const sessionId = req.params.sessionId
+  try {
+    const { text, timeout = 5000 } = req.body
+    if (!text) {
+      return sendErrorResponse(res, 400, 'Parameter "text" is required')
+    }
+    const client = sessions.get(sessionId)
+    if (!client) {
+      return res.json({ success: false, message: 'session_not_found' })
+    }
+    if (!client.pupPage) {
+      return res.json({ success: false, message: 'page_not_ready' })
+    }
+
+    const page = client.pupPage
+
+    const clicked = await page.evaluate(async (searchText, maxTimeout) => {
+      const findAndClick = () => {
+        const elements = Array.from(document.querySelectorAll('button, div, span, a, [role="button"]'))
+        const targetText = searchText.toLowerCase()
+        const found = elements.find(el => {
+          const elText = (el.textContent || el.innerText || '').trim().toLowerCase()
+          if (elText === targetText) return true
+
+          const ariaLabel = (el.getAttribute('aria-label') || '').trim().toLowerCase()
+          if (ariaLabel === targetText) return true
+
+          const title = (el.getAttribute('title') || '').trim().toLowerCase()
+          if (title === targetText) return true
+
+          const alt = (el.getAttribute('alt') || '').trim().toLowerCase()
+          if (alt === targetText) return true
+
+          return false
+        })
+
+        if (found) {
+          found.click()
+          return true
+        }
+        return false
+      }
+
+      if (findAndClick()) {
+        return true
+      }
+
+      if (maxTimeout <= 0) {
+        return false
+      }
+
+      return new Promise((resolve) => {
+        const startTime = Date.now()
+        const interval = setInterval(() => {
+          if (findAndClick()) {
+            clearInterval(interval)
+            resolve(true)
+          } else if (Date.now() - startTime > maxTimeout) {
+            clearInterval(interval)
+            resolve(false)
+          }
+        }, 100)
+      })
+    }, text, timeout)
+
+    if (clicked) {
+      res.json({ success: true, message: `Successfully clicked element with text "${text}"` })
+    } else {
+      res.status(404).json({ success: false, message: `Element with text "${text}" not found within timeout` })
+    }
+  } catch (error) {
+    logger.error({ sessionId, err: error }, 'Failed to click element by text')
+    sendErrorResponse(res, 500, error)
+  }
+}
+
 module.exports = {
   getClassInfo,
   acceptInvite,
@@ -2285,5 +2396,6 @@ module.exports = {
   subscribeToChannel,
   unsubscribeFromChannel,
   searchChannels,
-  runMethod
+  runMethod,
+  clickByText
 }

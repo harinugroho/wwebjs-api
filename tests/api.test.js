@@ -200,7 +200,8 @@ describe('Session validation - 404 for non-existent session', () => {
     ['POST', '/contact/getClassInfo/nonexistent'],
     ['POST', '/contact/getAbout/nonexistent'],
     ['POST', '/channel/getClassInfo/nonexistent'],
-    ['POST', '/channel/sendMessage/nonexistent']
+    ['POST', '/channel/sendMessage/nonexistent'],
+    ['POST', '/client/clickByText/nonexistent']
   ])('%s %s returns 404 session_not_found', async (method, url) => {
     const response = await request(app)[method.toLowerCase()](url).set('x-api-key', 'test_api_key')
     expect(response.status).toBe(404)
