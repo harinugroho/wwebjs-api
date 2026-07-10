@@ -102,6 +102,14 @@ const doc = {
       success: true,
       chats: [ { $ref: '#/definitions/Chat' } ],
       error: 'error message if any',
+    },
+    ClickByTextRequest: {
+      text: 'Continue',
+      timeout: 5000
+    },
+    ClickByTextResponse: {
+      success: true,
+      message: 'Successfully clicked element with text "Continue"'
     }
   }
 }

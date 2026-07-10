@@ -2246,21 +2246,15 @@ const clickByText = async (req, res) => {
     #swagger.description = 'Clicks a clickable element on the WhatsApp Web page that matches the provided text.'
     #swagger.requestBody = {
       required: true,
-      schema: {
-        type: 'object',
-        properties: {
-          text: {
-            type: 'string',
-            description: 'The text, aria-label, title, or alt of the element to click',
-            example: 'Continue'
-          },
-          timeout: {
-            type: 'number',
-            description: 'Timeout in milliseconds to wait for the element to appear',
-            example: 5000
-          }
+      schema: { "$ref": "#/definitions/ClickByTextRequest" }
+    }
+    #swagger.responses[200] = {
+      description: "Status of the click action.",
+      content: {
+        "application/json": {
+          schema: { "$ref": "#/definitions/ClickByTextResponse" }
         }
-      },
+      }
     }
   */
   const sessionId = req.params.sessionId

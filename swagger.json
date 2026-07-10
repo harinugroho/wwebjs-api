@@ -6523,7 +6523,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Status of the click action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClickByTextResponse"
+                }
+              }
+            }
           },
           "403": {
             "description": "Forbidden.",
@@ -6576,36 +6583,12 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "text": {
-                    "type": "string",
-                    "description": "The text, aria-label, title, or alt of the element to click",
-                    "example": "Continue"
-                  },
-                  "timeout": {
-                    "type": "number",
-                    "description": "Timeout in milliseconds to wait for the element to appear",
-                    "example": 5000
-                  }
-                }
+                "$ref": "#/components/schemas/ClickByTextRequest"
               }
             },
             "application/xml": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "text": {
-                    "type": "string",
-                    "description": "The text, aria-label, title, or alt of the element to click",
-                    "example": "Continue"
-                  },
-                  "timeout": {
-                    "type": "number",
-                    "description": "Timeout in milliseconds to wait for the element to appear",
-                    "example": 5000
-                  }
-                }
+                "$ref": "#/components/schemas/ClickByTextRequest"
               }
             }
           }
@@ -15395,6 +15378,38 @@
         },
         "xml": {
           "name": "GetChatsResponse"
+        }
+      },
+      "ClickByTextRequest": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "example": "Continue"
+          },
+          "timeout": {
+            "type": "number",
+            "example": 5000
+          }
+        },
+        "xml": {
+          "name": "ClickByTextRequest"
+        }
+      },
+      "ClickByTextResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Successfully clicked element with text \"Continue\""
+          }
+        },
+        "xml": {
+          "name": "ClickByTextResponse"
         }
       }
     },
